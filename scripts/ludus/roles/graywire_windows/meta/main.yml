@@ -1,0 +1,12 @@
+---
+galaxy_info:
+  role_name: graywire_windows
+  author: Grayhats
+  description: GrayWire wargame — Windows track (Labs 03 & 04) provisioner + self-test
+  license: MIT
+  min_ansible_version: "2.12"
+  platforms:
+    - name: Windows
+      versions:
+        - "2022"
+dependencies: []

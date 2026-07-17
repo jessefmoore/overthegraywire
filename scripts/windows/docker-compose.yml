@@ -1,0 +1,46 @@
+# ===========================================================================
+# GrayWire — Windows track  (built on dockur/windows: https://github.com/dockur/windows)
+#
+# Requirements (per Grayhats Lab 04 hardware notes):
+#   * A Linux host with /dev/kvm (hardware virtualization) — check: ls /dev/kvm
+#   * >= 8 GB RAM free (Windows Server needs 4 GB just for itself)
+#   * ~64 GB free disk for the VM image
+#
+# First boot downloads + installs Windows Server 2022 UNATTENDED (~15-30 min),
+# then runs oem/install.bat which enables SSH+PowerShell and builds the game.
+#
+# Bring up:   docker compose up -d
+# Watch install:   open http://<host>:8006  (web viewer)
+# Students connect once install finishes:
+#   ssh graywire0@<host> -p 2223     (password: graywire0, lands in PowerShell)
+# Instructor admin (NOT part of the game):  Administrator / see PASSWORD below
+# ===========================================================================
+services:
+  graywire-windows:
+    image: dockurr/windows
+    container_name: graywire-windows
+    restart: unless-stopped
+    stop_grace_period: 2m
+    environment:
+      VERSION: "2022"            # Windows Server 2022, matching Lab 04
+      RAM_SIZE: "${WIN_RAM:-4G}"
+      CPU_CORES: "${WIN_CPU:-2}"
+      DISK_SIZE: "${WIN_DISK:-64G}"
+      USERNAME: "Administrator"
+      PASSWORD: "${WIN_ADMIN_PASSWORD:-Ch4ngeMe-Instructor!}"
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "8006:8006"     # web viewer / VNC (watch the install)
+      - "2223:22"       # SSH -> Windows OpenSSH (the game)
+      - "3390:3389"     # RDP fallback (optional)
+    volumes:
+      - ./oem:/oem              # provisioning payload (install.bat + provision.ps1)
+      - graywire_win:/storage   # persistent VM disk
+    # dockur forwards published TCP ports (22, 3389) into the guest for you.
+
+volumes:
+  graywire_win:

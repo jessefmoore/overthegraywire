@@ -1,0 +1,6 @@
+---
+# GrayWire Linux track — role defaults (override via role_vars in the range config)
+graywire_seed: "change-me-in-production"
+graywire_max_level: 10
+# Fail the deploy if the built-in solver can't clear every level (proof-of-correctness).
+graywire_selftest: true

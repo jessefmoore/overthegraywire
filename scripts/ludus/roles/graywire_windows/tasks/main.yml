@@ -1,0 +1,70 @@
+---
+# ===========================================================================
+# GrayWire — Windows track (native provisioning on a Ludus Windows Server VM)
+# Enables OpenSSH+PowerShell, plants all levels with provision.ps1, then runs
+# the in-guest self-test. A failed self-test FAILS the deploy.
+# Uses a REAL Windows VM (no dockur needed) — the dockur/windows path is kept
+# in the docs for people running this at home on low-resource laptops.
+# ===========================================================================
+
+- name: Create C:\OEM payload directory
+  ansible.windows.win_file:
+    path: C:\OEM
+    state: directory
+
+- name: Create C:\OEM\lib
+  ansible.windows.win_file:
+    path: C:\OEM\lib
+    state: directory
+
+- name: Stage provisioner + solver + ssh-enabler
+  ansible.windows.win_copy:
+    src: "{{ item }}"
+    dest: 'C:\OEM\{{ item }}'
+  loop:
+    - provision.ps1
+    - test-solve.ps1
+    - enable-ssh.ps1
+
+- name: Stage password library
+  ansible.windows.win_copy:
+    src: lib/passwords.ps1
+    dest: C:\OEM\lib\passwords.ps1
+
+- name: Render the seed config
+  ansible.windows.win_template:
+    src: graywire.config.j2
+    dest: C:\OEM\graywire.config
+
+- name: Enable OpenSSH Server + PowerShell default shell (shipped script)
+  ansible.windows.win_shell: powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\OEM\enable-ssh.ps1
+  changed_when: true
+
+- name: Build the game (create accounts, plant every level)
+  ansible.windows.win_shell: powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\OEM\provision.ps1
+  register: graywire_provision
+  changed_when: true
+
+- name: Show provisioning output
+  ansible.builtin.debug:
+    var: graywire_provision.stdout_lines
+
+- name: SELF-TEST — verify every level's secret is planted & correct
+  ansible.windows.win_shell: powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\OEM\test-solve.ps1 -Seed "{{ graywire_seed }}" -MaxLevel {{ graywire_windows_max_level }}
+  register: graywire_solve
+  changed_when: false
+  failed_when: false
+  when: graywire_selftest | bool
+
+- name: Show solver results (in the deploy log)
+  ansible.builtin.debug:
+    var: graywire_solve.stdout_lines
+  when: graywire_selftest | bool
+
+- name: Assert the whole track checks out
+  ansible.builtin.assert:
+    that:
+      - "'ALL WINDOWS LEVELS OK' in graywire_solve.stdout"
+    fail_msg: "GrayWire Windows self-test FAILED — see solver output above."
+    success_msg: "GrayWire Windows: all levels planted & verified. ✅"
+  when: graywire_selftest | bool

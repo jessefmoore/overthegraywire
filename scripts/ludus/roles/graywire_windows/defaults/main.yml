@@ -1,0 +1,5 @@
+---
+# GrayWire Windows track — role defaults (override via role_vars in range config)
+graywire_seed: "change-me-in-production"
+graywire_windows_max_level: 6
+graywire_selftest: true

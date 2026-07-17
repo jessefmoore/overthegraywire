@@ -1,0 +1,17 @@
+# GrayWire — Linux track
+# Bring the game up:   docker compose up -d --build
+# Students connect:    ssh graywire0@<host> -p 2222   (password: graywire0)
+services:
+  graywire-linux:
+    build:
+      context: .
+    image: graywire/linux:latest
+    container_name: graywire-linux
+    hostname: graywire
+    restart: unless-stopped
+    ports:
+      - "2222:22"
+    environment:
+      # Override this per class to get a unique, reproducible set of passwords.
+      GRAYWIRE_SEED: "${GRAYWIRE_SEED:-change-me-in-production}"
+      GRAYWIRE_MAX_LEVEL: "${GRAYWIRE_MAX_LEVEL:-10}"

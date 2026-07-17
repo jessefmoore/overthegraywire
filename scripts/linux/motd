@@ -1,0 +1,26 @@
+
+   ____                     __        ___
+  / ___|_ __ __ _ _   _\ \      / (_)_ __ ___
+ | |  _| '__/ _` | | | |\ \ /\ / /| | '__/ _ \
+ | |_| | | | (_| | |_| | \ V  V / | | | |  __/
+  \____|_|  \__,_|\__, |  \_/\_/  |_|_|  \___|
+                  |___/     L I N U X   T R A C K
+
+ Welcome, defender. This is GrayWire — a Grayhats wargame in the spirit of
+ OverTheWire's Bandit, but instead of learning ls & mv you'll learn the
+ recon and blue-team skills from Grayhats Labs 01 & 02.
+
+ THE GAME LOOP
+   * You are logged in as graywireN.
+   * Somewhere reachable by THIS account is the password for graywire(N+1).
+   * Find it using the skill each level teaches, then:
+       ssh graywire(N+1)@localhost -p 2222
+   * Your notes live in /home/graywireN. Read the file  ./level-goal  any time
+     you forget the objective.
+
+ RULES OF THE ROAD
+   * Everything you need is reachable by your current user. No exploits,
+     no brute force, no attacking other students.
+   * Stuck? Every level has hints in the docs (docs/linux-track.md).
+
+ "Baseline early. Diff often. All green, all the time."  — the course mantra

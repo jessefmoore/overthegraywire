@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://docs.ludus.cloud/schemas/range-config.json
+# ===========================================================================
+# GrayWire — Ludus range config
+# One Debian VM (Linux track, Labs 01-02) + one real Windows Server 2022 VM
+# (Windows track, Labs 03-04). Each VM's user-defined role provisions the game
+# and SELF-TESTS it during deploy — a green deploy proves the wargame works.
+#
+# Deploy:  create range "GRAYWIRE", install the two roles, PUT this config,
+#          then deploy. See scripts/ludus/README.md.
+#
+# Students then connect from the range's Kali (or WireGuard):
+#   ssh graywire0@<linux-ip>        (password: graywire0)   -> bash
+#   ssh graywire0@<windows-ip>      (password: graywire0)   -> PowerShell
+# ===========================================================================
+ludus:
+  - vm_name: "{{ range_id }}-graywire-linux"
+    hostname: "{{ range_id }}-gw-linux"
+    template: debian-12-x64-server-template
+    vlan: 10
+    ip_last_octet: 21
+    ram_gb: 2
+    cpus: 2
+    linux: true
+    roles:
+      - graywire_linux
+    role_vars:
+      graywire_seed: "pokepals-ludus-2026"
+      graywire_max_level: 10
+
+  - vm_name: "{{ range_id }}-graywire-windows"
+    hostname: "{{ range_id }}-gw-win"
+    template: win2022-server-x64-template
+    vlan: 10
+    ip_last_octet: 22
+    ram_gb: 6
+    cpus: 4
+    windows:
+      sysprep: false
+    roles:
+      - graywire_windows
+    role_vars:
+      graywire_seed: "pokepals-ludus-2026"
+      graywire_windows_max_level: 6
+
+# Keep it simple & isolated: one VLAN, no inter-range routing needed.
+network:
+  inter_vlan_default: ACCEPT

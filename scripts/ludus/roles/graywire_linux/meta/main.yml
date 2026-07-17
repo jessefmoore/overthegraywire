@@ -1,0 +1,12 @@
+---
+galaxy_info:
+  role_name: graywire_linux
+  author: Grayhats
+  description: GrayWire wargame — Linux track (Labs 01 & 02) provisioner + self-test
+  license: MIT
+  min_ansible_version: "2.12"
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+dependencies: []

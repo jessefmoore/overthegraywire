@@ -1,0 +1,86 @@
+---
+# ===========================================================================
+# GrayWire — Linux track (native provisioning on a Ludus Debian VM)
+# Installs the tools, plants all 10 levels, then SOLVES them end-to-end as a
+# self-test. If any level can't be solved, the deploy FAILS — so a green
+# deploy is proof the wargame works.
+# ===========================================================================
+
+- name: Install GrayWire tooling (solver + planted services need these)
+  ansible.builtin.apt:
+    name:
+      - openssh-server
+      - cron
+      - procps
+      - iproute2
+      - netcat-openbsd
+      - nmap
+      - ftp
+      - python3
+      - python3-pyftpdlib
+      - findutils
+      - grep
+      - less
+      - sshpass
+    state: present
+    update_cache: true
+  become: true
+
+- name: Create GrayWire payload directory
+  ansible.builtin.file:
+    path: /opt/graywire-src
+    state: directory
+    mode: "0755"
+  become: true
+
+- name: Stage GrayWire payload (level scripts, services, libs, provisioner)
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /opt/graywire-src/
+    mode: "0755"
+  loop:
+    - lib
+    - levels
+    - services
+    - motd
+    - provision-native.sh
+    - test-solve.sh
+  become: true
+
+- name: Build the game (create accounts, plant every level, start services)
+  ansible.builtin.command:
+    cmd: /bin/bash /opt/graywire-src/provision-native.sh
+  environment:
+    GRAYWIRE_SEED: "{{ graywire_seed }}"
+    GRAYWIRE_MAX_LEVEL: "{{ graywire_max_level | string }}"
+  register: graywire_provision
+  changed_when: true
+  become: true
+
+- name: Show provisioning output
+  ansible.builtin.debug:
+    var: graywire_provision.stdout_lines
+
+- name: SELF-TEST — solve every level over real SSH (proof it works)
+  ansible.builtin.command:
+    cmd: /bin/bash /opt/graywire-src/test-solve.sh localhost 22
+  environment:
+    GRAYWIRE_SEED: "{{ graywire_seed }}"
+  register: graywire_solve
+  changed_when: false
+  failed_when: false
+  become: true
+  when: graywire_selftest | bool
+
+- name: Show solver results (in the deploy log)
+  ansible.builtin.debug:
+    var: graywire_solve.stdout_lines
+  when: graywire_selftest | bool
+
+- name: Assert the whole track is solvable
+  ansible.builtin.assert:
+    that:
+      - "'ALL LEVELS SOLVED' in graywire_solve.stdout"
+    fail_msg: "GrayWire Linux self-test FAILED — see solver output above."
+    success_msg: "GrayWire Linux: all 10 levels solved end-to-end. ✅"
+  when: graywire_selftest | bool

@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Local env / secrets (seeds live here — never commit real class seeds)
+.env
+scripts/*/.env
+
+# Docker/VM build artifacts
+*.tar.gz
+
+# OS cruft
+.DS_Store
+Thumbs.db
