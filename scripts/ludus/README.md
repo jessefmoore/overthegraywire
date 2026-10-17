@@ -27,7 +27,7 @@ ludus ansible roles add -d roles/graywire_linux
 ludus ansible roles add -d roles/graywire_windows
 
 # 2. Create a range and give it the config
-ludus range create -n GRAYWIRE            # or use an existing range
+ludus range create -n GRAYWIRE -r GRAYWIRE            # or use an existing range
 ludus range config set -f graywire-range.yml -r GRAYWIRE
 
 # 3. Deploy the whole range (creates both VMs, provisions + self-tests them)
