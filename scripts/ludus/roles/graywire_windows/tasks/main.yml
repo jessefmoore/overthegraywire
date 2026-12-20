@@ -37,8 +37,43 @@
     dest: C:\OEM\graywire.config
 
 - name: Enable OpenSSH Server + PowerShell default shell (shipped script)
+  # enable-ssh.ps1 now fails loudly (throws / non-zero exit) if sshd isn't
+  # actually Running, listening on 22, and firewall-allowed -- it used to run
+  # with $ErrorActionPreference = 'SilentlyContinue' for the whole script,
+  # which let exactly that failure mode pass as a green deploy. Doing so
+  # surfaced a real bug: Add-WindowsCapability fails with "Access is denied"
+  # over a plain WinRM session (a well-known DISM/WinRM token limitation --
+  # the default WinRM "network logon" token can't drive DISM servicing APIs
+  # even as a local admin). become_method: runas as SYSTEM sidesteps that by
+  # giving the task a proper local token instead of a network-logon one.
   ansible.windows.win_shell: powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\OEM\enable-ssh.ps1
+  become: true
+  become_method: runas
+  become_user: SYSTEM
+  register: graywire_enable_ssh
   changed_when: true
+
+- name: Show SSH-enablement output
+  ansible.builtin.debug:
+    var: graywire_enable_ssh.stdout_lines
+
+- name: Best-effort check that SSH is reachable from the Ludus controller
+  # Not a hard gate -- the controller's network path to a VLAN IP depends on
+  # range topology and may legitimately fail even when sshd is fine. This is
+  # extra visibility in the deploy log, not proof on its own; the real gate
+  # is the in-guest service/listener/firewall check inside enable-ssh.ps1.
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host }}"
+    port: 22
+    timeout: 20
+    state: started
+  delegate_to: localhost
+  register: graywire_ssh_reachable
+  ignore_errors: true
+
+- name: Show external SSH reachability result
+  ansible.builtin.debug:
+    msg: "SSH reachable from controller at {{ ansible_host }}:22 -> {{ 'YES' if graywire_ssh_reachable is succeeded else 'NO (see note above -- not a hard failure)' }}"
 
 - name: Build the game (create accounts, plant every level)
   ansible.windows.win_shell: powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\OEM\provision.ps1

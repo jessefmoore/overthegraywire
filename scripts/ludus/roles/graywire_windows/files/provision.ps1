@@ -86,7 +86,7 @@ Welcome to the GrayWire WINDOWS track (PowerShell over SSH).
 The password for graywire1 is:  $(Pw 1)
 
 Log in as the next level from your Kali/host box:
-    ssh graywire1@<windows-host> -p 2223
+    ssh graywire1@<windows-host>
 
 After this level the password is never handed to you — you'll dig it out with
 a real Windows recon / blue-team skill. Read level-goal.txt every level.
