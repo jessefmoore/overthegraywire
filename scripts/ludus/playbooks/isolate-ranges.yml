@@ -1,0 +1,56 @@
+---
+# Isolate each Ludus range's router (10.<octet>.10.254, octet 1-20 per
+# inventory.ini) so it can only reach one designated other range over the
+# shared 10.x.0.0/16 fabric, REJECTing every other range. Idempotent — safe
+# to re-run. Unreachable routers (no inbound access grant yet) are skipped,
+# not treated as a failure; check the PLAY RECAP for "unreachable=".
+#
+# Usage:
+#   ansible-playbook isolate-ranges.yml -e allowed_octet=2
+#   ansible-playbook isolate-ranges.yml -e allowed_octet=2 --limit 10.3.10.254
+#   ansible-playbook isolate-ranges.yml -e allowed_octet=2 --check --diff
+#
+# See ../README.md ("Optional hardening: isolate this range from other Ludus
+# ranges") for why this exists and the manual single-router version.
+- hosts: routers
+  gather_facts: false
+  ignore_unreachable: true
+  vars:
+    isolate_exclude_octets: []
+
+  tasks:
+    - name: "Require allowed_octet to be passed explicitly"
+      ansible.builtin.assert:
+        that: allowed_octet is defined
+        fail_msg: "Pass -e allowed_octet=<N>, the second octet of the one range every other range may still reach."
+      run_once: true
+      delegate_to: localhost
+
+    - name: "Determine this router's own range octet from its inventory IP"
+      ansible.builtin.set_fact:
+        range_octet: "{{ inventory_hostname.split('.')[1] }}"
+
+    - name: "Skip self (the designated allowed range doesn't isolate itself)"
+      ansible.builtin.meta: end_host
+      when: range_octet == (allowed_octet | string) or range_octet in (isolate_exclude_octets | map('string') | list)
+
+    - name: "Block this range from reaching any other 10.x range"
+      ansible.builtin.iptables:
+        chain: LUDUS_USER_RULES
+        rule_num: 2
+        source: "10.{{ range_octet }}.0.0/16"
+        destination: 10.0.0.0/8
+        jump: REJECT
+        reject_with: icmp-port-unreachable
+        comment: "GrayWire-isolate: block all other 10.x Ludus ranges"
+        state: present
+
+    - name: "Allow this range to reach only the designated range"
+      ansible.builtin.iptables:
+        chain: LUDUS_USER_RULES
+        rule_num: 2
+        source: "10.{{ range_octet }}.0.0/16"
+        destination: "10.{{ allowed_octet }}.0.0/16"
+        jump: ACCEPT
+        comment: "GrayWire-isolate: allow range 10.{{ allowed_octet }}.0.0/16 only"
+        state: present

@@ -112,6 +112,19 @@ To make it persistent across redeploys (instead of a manual router SSH step each
 
 This only blocks egress *from* the hardened range. It does not stop another range's router from allowing its own VMs to initiate connections *into* this one — that's governed by the other range's own `network:`/`router.iptables_commands` config, not this one's.
 
+### Applying this across many routers at once
+
+[`playbooks/isolate-ranges.yml`](playbooks/isolate-ranges.yml) automates the manual recipe above across every router in `playbooks/inventory.ini` (range octets 1–20 by default — bump the `[1:20]` in that file to cover more). It's idempotent (uses `ansible.builtin.iptables`, safe to re-run) and skips routers it can't reach instead of failing the whole run — each range's router independently decides whether your source IP/WireGuard peer is let in, so reachability varies per range and isn't something this playbook tries to fix.
+
+```bash
+cd playbooks
+ansible-playbook isolate-ranges.yml -e allowed_octet=2              # the one range every other stays able to reach
+ansible-playbook isolate-ranges.yml -e allowed_octet=2 --check --diff   # dry run first
+ansible-playbook isolate-ranges.yml -e allowed_octet=2 --limit 10.3.10.254   # just one router
+```
+
+Check the `PLAY RECAP` for `ignored=` — that's how many routers were skipped as unreachable, not a failure.
+
 ---
 
 ## Configuration
