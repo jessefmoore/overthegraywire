@@ -77,6 +77,36 @@ cd ../linux && GRAYWIRE_SEED="pokepals-ludus-2026" ./answer-key.sh
 
 ---
 
+## Optional hardening: isolate this range from other Ludus ranges
+
+**Not applied in this repo's `graywire-range.yml` today** — noted here as something you can do, since GRAYWIRE is an intentionally-vulnerable teaching box (planted rogue admins, backdoors, weak creds) and on a shared multi-tenant Ludus install it can otherwise reach every other range's VMs over the `10.x.0.0/16` fabric.
+
+On Ludus, the **second octet of a range's `10.x.0.0/16` address identifies the range itself** (e.g. `10.26.x.x` = range number 26). Each range's router auto-generates a catch-all egress rule from the `network:` block — found by running `sudo iptables -S` on the router VM:
+
+```
+-A LUDUS_USER_RULES -s 10.26.0.0/16 -d 10.26.0.0/16 -j ACCEPT   # intra-range (inter_vlan_default)
+-A LUDUS_USER_RULES -s 10.26.0.0/16 ! -d 10.26.0.0/16 -j ACCEPT # "External Rule" — accepts EVERYTHING else
+```
+
+That second rule is a blanket accept for all egress out of the range — including to every *other* range's `10.x.0.0/16`, not just the internet. To restrict a range to only reach one specific other range (e.g. a dev/admin range) and REJECT all others, insert two rules into `LUDUS_USER_RULES` at position `2` (so they land between the intra-range ACCEPT and the catch-all), run in this order:
+
+```bash
+# Run as root on <YOUR-RANGE>'s router VM, or via router.iptables_commands in its range config.
+# Replace <RANGE_OCTET> with your range's own second octet, and <ALLOWED_OCTET> with the
+# one other range's second octet you want to keep reachable (e.g. your dev/admin range).
+
+iptables -I LUDUS_USER_RULES 2 -s 10.<RANGE_OCTET>.0.0/16 -d 10.0.0.0/8 -j REJECT --reject-with icmp-port-unreachable -m comment --comment "block all other 10.x Ludus ranges"
+iptables -I LUDUS_USER_RULES 2 -s 10.<RANGE_OCTET>.0.0/16 -d 10.<ALLOWED_OCTET>.0.0/16 -j ACCEPT -m comment --comment "allow range 10.<ALLOWED_OCTET>.0.0/16 only"
+```
+
+Order matters: running the REJECT line first and the ACCEPT line second leaves the final chain as intra-range ACCEPT → allowed-range ACCEPT → all-other-10.x REJECT → original external-ACCEPT catch-all (still handles non-`10.x` traffic like the internet, so this doesn't block internet-dependent provisioning steps). The intra-range ACCEPT rule stays at position 1 and is evaluated before the new REJECT, so the range can still reach itself even though its own `/16` technically falls inside `10.0.0.0/8`.
+
+To make it persistent across redeploys (instead of a manual router SSH step each time), add the same two lines to that range's `router.iptables_commands` list — see the dev-access example above in [`graywire-range.yml`](graywire-range.yml) for the pattern.
+
+This only blocks egress *from* the hardened range. It does not stop another range's router from allowing its own VMs to initiate connections *into* this one — that's governed by the other range's own `network:`/`router.iptables_commands` config, not this one's.
+
+---
+
 ## Configuration
 
 Edit `graywire-range.yml`:
