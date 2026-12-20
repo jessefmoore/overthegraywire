@@ -1,60 +1,33 @@
 # 🪟 GrayWire — Windows Track Walkthrough
 
-Seven levels teaching **Grayhats Lab 03 (Internal Recon: Windows)** and **Lab 04 (Active Directory)**, played over **SSH into PowerShell**. The Windows host is a real **Windows Server 2022 VM** running in Docker via [`dockur/windows`](https://github.com/dockur/windows).
+Seven levels teaching **Grayhats Lab 03 (Internal Recon: Windows)** and **Lab 04 (Active Directory)**, played over **SSH into PowerShell**. The Windows host is a real **Windows Server 2022 VM** deployed via [Ludus](https://ludus.cloud)/Proxmox — see [scripts/ludus/README.md](../scripts/ludus/README.md) for how to stand it up.
 
 ---
 
 ## ⚙️ Launching the Windows track (instructor / self-host)
 
-### Requirements
-| Requirement | Why |
-|-------------|-----|
-| Linux host with **`/dev/kvm`** | `dockur/windows` runs a real VM (hardware virtualization). Check: `ls -l /dev/kvm` |
-| **≥ 8 GB free RAM** | Windows Server needs ~4 GB for itself |
-| **~64 GB free disk** | for the VM image |
-| Docker + Docker Compose | to run the container |
-
-> ℹ️ On a RAM-constrained box (e.g. a 2 GB cloud VM) the Windows track **won't boot** — use the Linux track there, and run Windows on a 16 GB machine as the labs recommend.
-
-### Bring it up
-```bash
-cd scripts/windows
-# Set your class seed (it lives in the guest config, not an env var):
-$EDITOR oem/graywire.config          # set Seed=your-class-seed
-# Optionally set the instructor admin password + VM size:
-export WIN_ADMIN_PASSWORD='Ch4ngeMe-Instructor!'   # or put it in .env
-docker compose up -d
-```
-
-**First boot installs Windows unattended (~15–30 min).** Watch it:
-- Open **`http://<host>:8006`** in a browser (the built-in web viewer / VNC).
-
-When install finishes, `oem/install.bat` automatically:
-1. installs & starts **OpenSSH Server**,
-2. sets **PowerShell** as the default SSH shell,
-3. runs **`provision.ps1`** to build the wargame.
+Launch and provisioning steps live in **[scripts/ludus/README.md](../scripts/ludus/README.md)** — deploy the `GRAYWIRE` range and the Windows VM provisions and self-tests itself.
 
 ### Connect
 ```bash
-ssh graywire0@<host> -p 2223         # password: graywire0 — you land in PowerShell
+ssh graywire0@<vm-ip>                # password: graywire0 — standard port 22, no -p flag, lands in PowerShell
 ```
+Find `<vm-ip>` with `ludus range list -r GRAYWIRE`, and connect from the range's Kali box or over WireGuard.
+
 On every level, read your mission:
 ```powershell
 Get-Content C:\GrayWire\$env:USERNAME\level-goal.txt
 ```
 
 ### Instructor tools
+```bash
+# Answer key (same seed as the range config → same passwords as Windows):
+cd scripts/linux && GRAYWIRE_SEED="your-class-seed" ./answer-key.sh
+```
 ```powershell
-# Answer key (host-side, needs PowerShell):
-pwsh ./answer-key.ps1 -Seed "your-class-seed"
-#   ...or just use the Linux track's ./answer-key.sh with the SAME seed —
-#      it prints identical passwords.
-
 # In-guest self-check (run as Administrator inside the VM):
 powershell -ExecutionPolicy Bypass -File C:\OEM\test-solve.ps1 -Seed "your-class-seed"
 ```
-
-> The **instructor/Administrator** account (set via `WIN_ADMIN_PASSWORD`) is **not** part of the game — it's for you to manage the VM. Students never need it.
 
 ---
 
@@ -71,7 +44,7 @@ powershell -ExecutionPolicy Bypass -File C:\OEM\test-solve.ps1 -Seed "your-class
 
 ```powershell
 Get-Content C:\GrayWire\graywire0\readme.txt
-ssh graywire1@<host> -p 2223
+ssh graywire1@<vm-ip>
 ```
 </details>
 

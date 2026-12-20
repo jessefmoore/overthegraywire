@@ -3,8 +3,8 @@
 # GrayWire — Windows track (native provisioning on a Ludus Windows Server VM)
 # Enables OpenSSH+PowerShell, plants all levels with provision.ps1, then runs
 # the in-guest self-test. A failed self-test FAILS the deploy.
-# Uses a REAL Windows VM (no dockur needed) — the dockur/windows path is kept
-# in the docs for people running this at home on low-resource laptops.
+# Uses a REAL Windows VM. Ludus is the only supported way to run the Windows
+# track — there is no Docker/dockur path for it.
 # ===========================================================================
 
 - name: Create C:\OEM payload directory

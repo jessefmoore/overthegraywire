@@ -8,12 +8,12 @@
 
 ## 🎯 What is this?
 
-GrayWire is a **self-hosted, Dockerized wargame** for brand-new cybersecurity students. It has two tracks:
+GrayWire is a **self-hosted wargame** for brand-new cybersecurity students. It has two tracks:
 
 | Track | You connect with | Teaches (from the Grayhats labs) | Hosted on |
 |-------|------------------|-----------------------------------|-----------|
 | 🐧 **Linux** | `ssh` → **bash** | **Lab 01** External Recon + **Lab 02** Internal Linux Recon | Docker (lightweight Debian container) |
-| 🪟 **Windows** | `ssh` → **PowerShell** | **Lab 03** Windows Recon + **Lab 04** Active Directory | Docker + [`dockur/windows`](https://github.com/dockur/windows) (a real Windows VM) |
+| 🪟 **Windows** | `ssh` → **PowerShell** | **Lab 03** Windows Recon + **Lab 04** Active Directory | [Ludus](https://ludus.cloud)/Proxmox (a real Windows Server 2022 VM) |
 
 **The game loop (identical to Bandit):**
 1. You start as `graywire0` (password `graywire0`).
@@ -54,9 +54,7 @@ GRAYWIRE_SEED="my-class-2026" ./answer-key.sh
 GRAYWIRE_SEED="my-class-2026" ./test-solve.sh
 ```
 
-> 🪟 The **Windows track** needs a host with `/dev/kvm` and ~8 GB free RAM. See **[docs/windows-track.md](docs/windows-track.md)**.
->
-> 🧪 Have a **[Ludus](https://ludus.cloud)/Proxmox lab**? Deploy both tracks as real VMs (Debian + Windows Server 2022) with one config — the deploy even **solves the game as a self-test**. See **[scripts/ludus/README.md](scripts/ludus/README.md)**. *(Home users on a laptop should use the Docker path above instead.)*
+> 🪟 The **Windows track** requires a **[Ludus](https://ludus.cloud)/Proxmox lab** — it deploys as a real Windows Server 2022 VM alongside the Linux VM, from one config, and the deploy **solves the game as a self-test**. See **[scripts/ludus/README.md](scripts/ludus/README.md)** and **[docs/windows-track.md](docs/windows-track.md)**. *(No Ludus lab? The Linux track above still runs standalone on any Docker host.)*
 
 ---
 
@@ -97,7 +95,7 @@ Each level = one real skill from the labs. Full walkthroughs (with spoiler-hidde
 |-----|--------------|
 | **[docs/getting-started.md](docs/getting-started.md)** | First-timer setup, SSH basics, how the game works |
 | **[docs/linux-track.md](docs/linux-track.md)** | Every Linux level: goal, hint, and spoiler-hidden solution |
-| **[docs/windows-track.md](docs/windows-track.md)** | Every Windows level + how to launch `dockur/windows` |
+| **[docs/windows-track.md](docs/windows-track.md)** | Every Windows level + how to launch it on Ludus |
 | **[docs/instructor-guide.md](docs/instructor-guide.md)** | Build, host, reset, re-seed, add levels, troubleshoot |
 | **[docs/level-index.md](docs/level-index.md)** | The full skill→lab mapping and design notes |
 
@@ -116,10 +114,7 @@ overthewire/
     │   ├── lib/        (passwords.sh, helpers.sh)
     │   ├── levels/     (level00.sh … level09.sh — one file per level)
     │   └── services/   (banner_service.py — the listening/FTP/nmap targets)
-    ├── windows/                  ← Windows track (dockur/windows, for home/laptops)
-    │   ├── docker-compose.yml    answer-key.ps1
-    │   └── oem/        (install.bat, provision.ps1, test-solve.ps1, lib/, config)
-    └── ludus/                    ← deploy both tracks as real VMs on Ludus/Proxmox
+    └── ludus/                    ← deploy both tracks as real VMs on Ludus/Proxmox (Windows requires this)
         ├── graywire-range.yml    README.md
         └── roles/      (graywire_linux, graywire_windows — Ansible provision + self-test)
 ```

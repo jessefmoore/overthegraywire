@@ -2,7 +2,7 @@
 
 Deploy GrayWire as a self-contained **[Ludus](https://ludus.cloud)** range: one **Debian** VM (Linux track, Labs 01–02) and one **real Windows Server 2022** VM (Windows track, Labs 03–04). Each VM is provisioned by an Ansible role that also **solves the game as a self-test during deploy** — so a green deployment is proof the wargame works.
 
-> 🏠 **Running at home on a low-resource laptop instead?** Use the Docker/`dockur/windows` path in [`../windows/`](../windows) and [`../linux/`](../linux) — no Ludus or spare Windows license needed. This Ludus path is for people who already have a Ludus/Proxmox lab and want real VMs.
+> 🏠 **Running the Linux track at home on a low-resource laptop instead?** Use the Docker path in [`../linux/`](../linux) — no Ludus needed. The Windows track requires this Ludus path; there is no Docker/`dockur` option for Windows.
 
 ---
 
@@ -15,7 +15,7 @@ Deploy GrayWire as a self-contained **[Ludus](https://ludus.cloud)** range: one 
 | `<range>-graywire-linux` | `debian-12-x64-server` | Linux (Labs 01–02), 10 levels | `graywire_linux` | solves all 10 levels over real SSH |
 | `<range>-graywire-windows` | `win2022-server-x64` | Windows (Labs 03–04), 7 levels | `graywire_windows` | verifies every planted secret |
 
-Both roles reuse the **exact same** level scripts as the Docker version (`files/` is a copy of `scripts/linux` and `scripts/windows/oem`), so there's one source of truth.
+The `graywire_linux` role reuses the **exact same** level scripts as the Docker Linux track (`files/` is a copy of `scripts/linux`), so there's one source of truth. The `graywire_windows` role's files are the only copy of the Windows wargame — it has no Docker counterpart.
 
 ---
 

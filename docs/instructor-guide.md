@@ -53,22 +53,7 @@ GRAYWIRE_SEED="pokepals-fall-2026" ./test-solve.sh localhost 2222
 
 ## 3. Windows track — host it
 
-Full launch steps live in **[windows-track.md](windows-track.md#launching-the-windows-track-instructor--self-host)**. Summary:
-
-```bash
-cd scripts/windows
-$EDITOR oem/graywire.config        # set Seed=your-class-seed
-docker compose up -d               # first boot installs Windows (~15-30 min)
-# watch:  http://<host>:8006
-# play:   ssh graywire0@<host> -p 2223
-```
-
-Requirements: `/dev/kvm`, ≥ 8 GB free RAM, ~64 GB disk. Set the instructor admin password with `WIN_ADMIN_PASSWORD` (env or `.env`).
-
-In-guest self-check (as Administrator):
-```powershell
-powershell -ExecutionPolicy Bypass -File C:\OEM\test-solve.ps1 -Seed "your-class-seed"
-```
+The Windows track only runs on a [Ludus](https://ludus.cloud)/Proxmox lab — it's a real Windows Server 2022 VM, deployed and self-tested alongside the Linux VM. Full steps: **[scripts/ludus/README.md](../scripts/ludus/README.md)**, summarized in section 6b below and in **[windows-track.md](windows-track.md)**.
 
 ---
 
@@ -78,14 +63,14 @@ powershell -ExecutionPolicy Bypass -File C:\OEM\test-solve.ps1 -Seed "your-class
 Just change the seed. Nothing else.
 ```bash
 GRAYWIRE_SEED="new-cohort" ./build.sh reset      # Linux
-# Windows: edit oem/graywire.config, then: docker compose up -d --force-recreate
+# Windows (Ludus): edit graywire_seed in scripts/ludus/graywire-range.yml, then re-deploy
 ```
 
 ### Shorten / lengthen the Linux track
 `GRAYWIRE_MAX_LEVEL` controls how many levels exist (default 10). Levels beyond the ones with a `levelNN.sh` script simply won't have planted content, so keep `MAX` ≤ the highest level file you have (currently `level09.sh` → max 10).
 
 ### Rebrand the greeting
-Edit `scripts/linux/motd` (Linux banner) and the `readme.txt` heredoc in `scripts/windows/oem/provision.ps1`.
+Edit `scripts/linux/motd` (Linux banner) and the `readme.txt` heredoc in `scripts/ludus/roles/graywire_windows/files/provision.ps1`.
 
 ---
 
@@ -131,9 +116,9 @@ This is intentionally left as an instructor extension because AD promotion adds 
 
 ---
 
-## 6b. Host it on Ludus/Proxmox (real VMs)
+## 6b. Host it on Ludus/Proxmox (real VMs — required for Windows)
 
-If you have a [Ludus](https://ludus.cloud) lab, you can deploy **both tracks as real VMs** (a Debian VM and a real Windows Server 2022 VM — no `dockur`/RAM limits) with the config and Ansible roles in **[`scripts/ludus/`](../scripts/ludus/README.md)**. The roles reuse the exact same level scripts as the Docker version and **solve the game as a self-test during deploy**, so a green deploy is your proof it works:
+If you have a [Ludus](https://ludus.cloud) lab, deploy **both tracks as real VMs** (a Debian VM and a real Windows Server 2022 VM) with the config and Ansible roles in **[`scripts/ludus/`](../scripts/ludus/README.md)**. The roles **solve the game as a self-test during deploy**, so a green deploy is your proof it works:
 
 ```bash
 cd scripts/ludus
@@ -143,7 +128,7 @@ ludus range config set -f graywire-range.yml -r GRAYWIRE
 ludus range deploy -r GRAYWIRE           # look for the two "✅" asserts in the log
 ```
 
-Set the class seed in `graywire-range.yml` (`graywire_seed`). Home users on a laptop should prefer the Docker path (sections 2–3) instead. Full details: [scripts/ludus/README.md](../scripts/ludus/README.md).
+Set the class seed in `graywire-range.yml` (`graywire_seed`). This is the **only** way to run the Windows track — the Linux track also runs standalone via Docker (section 2) if you don't have a Ludus lab. Full details: [scripts/ludus/README.md](../scripts/ludus/README.md).
 
 > ⚠️ **SSH access is different here than in the Docker path.** There's no port-2222 mapping — each VM is a real host on the range's VLAN with sshd on the standard port **22**. Students connect with `ssh graywire0@<vm-ip>` (no `-p`) from the range's Kali box or over WireGuard, using the IP from `ludus range list -r GRAYWIRE`. If a VM shows no IP, it's powered off — `ludus range poweron -r GRAYWIRE` (or wait for DHCP after a fresh power-on).
 
@@ -157,8 +142,8 @@ Set the class seed in `graywire-range.yml` (`graywire_seed`). Home users on a la
 | Linux: a service level (port/FTP) seems dead | `docker logs graywire-linux` — the `[bg] started:` lines should list each service. `./build.sh reset` re-plants them. |
 | Linux: cron level file is empty on first login | The job runs every minute; the entrypoint primes it once at boot. Wait 60 s or re-run `./build.sh reset`. |
 | `test-solve.sh` fails a level | It prints `got` vs `want`. A mismatch usually means a level script changed — check that `levelNN.sh` and the corresponding `test-solve.sh` check agree. |
-| Windows never finishes installing | Open `http://<host>:8006` and watch; ensure `/dev/kvm` exists and the host has ≥ 8 GB free RAM. |
-| Windows: can't SSH on 2223 | Install runs `oem/install.bat` only after Setup completes. Give it 20–30 min, then check the web viewer that OpenSSH started. |
+| Windows VM never finishes deploying | Check `ludus range logs -r GRAYWIRE -f`; first boot + provisioning takes ~15–25 min. |
+| Windows: can't SSH | Confirm the VM has an IP (`ludus range list -r GRAYWIRE`) and is powered on; connect on standard port 22, no `-p` flag. |
 
 ---
 
