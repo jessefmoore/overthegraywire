@@ -2,7 +2,8 @@
 
 Ten levels teaching the recon & blue-team skills from **Grayhats Lab 01 (External Recon)** and **Lab 02 (Internal Recon: Linux)**. Each level gives you a **Goal**, a **Hint**, and a **spoiler-hidden Solution**. Try the hint first!
 
-- **Connect:** `ssh graywire0@<host> -p 2222` (level 0 password: `graywire0`)
+- **Connect:** `ssh graywire0@<host> -p 2222` (level 0 password: `graywire0`) — on a Ludus deployment, drop `-p 2222` and use the VM's real IP instead (standard port 22).
+- **Advancing levels:** once you're in, you stay in the same SSH session and `su - graywireN` to move up — no more SSH hops needed.
 - **On every level:** `cat level-goal` shows your mission.
 - Every tool you need (`ps`, `ss`, `nc`, `nmap`, `ftp`, `find`, `grep`) is already installed.
 
@@ -25,7 +26,7 @@ You're already in your home directory when you log in. List what's there with `l
 ```bash
 ls -la
 cat readme          # the password is printed right there
-ssh graywire1@localhost -p 2222
+su - graywire1
 ```
 </details>
 
@@ -159,7 +160,7 @@ Bash saves what you typed into `~/.bash_history`. Look in other users' home dire
 ```bash
 find /home -name .bash_history 2>/dev/null
 grep -i sshpass /home/*/.bash_history
-# sshpass -p <PASSWORD> ssh graywire7@localhost -p 2222 'uptime'
+# sshpass -p <PASSWORD> ssh graywire7@localhost 'uptime'
 ```
 **Lesson:** `history` is a goldmine — for attackers *and* for you when auditing a compromised host.
 </details>
@@ -230,7 +231,7 @@ Websites live under `/var/www/html`. `grep -r` searches every file in a director
 ls -la /var/www/html
 grep -rin 'pass' /var/www/html 2>/dev/null
 # .../uploads/db_config.inc.php.bak:  $DB_PASS = '<PASSWORD>';
-ssh graywire10@localhost -p 2222
+su - graywire10
 cat CONGRATULATIONS.txt          # 🏁 you finished the Linux track
 ```
 **Lesson:** leftover `.bak` files and committed secrets in a webroot are among the most common real-world findings.

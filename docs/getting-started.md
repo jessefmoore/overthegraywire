@@ -34,6 +34,8 @@ Breaking that down:
 | `@localhost` | **which machine** (`localhost` = this computer; or an IP your instructor gives you) |
 | `-p 2222` | **which port** the SSH service listens on (GrayWire's Linux track uses `2222`) |
 
+> 🧪 **On a Ludus deployment, drop `-p 2222` entirely.** That port only exists because the Docker version maps container port 22 to host port 2222 (`docker-compose.yml`). A Ludus deployment is a real VM with its own IP and a normal sshd on the standard port 22 — connect with `ssh graywire0@<vm-ip>` (no `-p`) over the range's WireGuard VPN or from its Kali box. Ask your instructor which kind of deployment you're on if you're not sure.
+
 It will ask for a **password**. For level 0 the password is literally `graywire0`.
 
 > 💡 When you type a password in a terminal, **nothing appears** — no dots, no stars. That's normal. Type it and press Enter.
@@ -48,10 +50,10 @@ Every level works the same way:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ 1. Log in as graywireN                                       │
+│ 1. Log in as graywireN (only once, via ssh)                   │
 │ 2. Read your mission:   cat level-goal                       │
 │ 3. Use the skill it teaches to uncover the NEXT password     │
-│ 4. Log in as graywire(N+1) with that password                │
+│ 4. su - graywire(N+1), then enter that password              │
 │ 5. Repeat until you win 🏁                                    │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -87,9 +89,9 @@ The password for the next level (graywire1) is:
     2289c6de878525cc5435567d6aa61413
 ...
 
-# Log into the next level with that password:
-$ ssh graywire1@localhost -p 2222
-graywire1@localhost's password:      # paste the password you just found
+# Switch to the next level with that password (same SSH session, no new -p):
+$ su - graywire1
+Password:      # paste the password you just found
 ```
 
 🎉 You just cleared level 0. From here on, the password is **hidden** and you'll use a real skill to find it. Keep `cat level-goal` handy.
@@ -104,7 +106,7 @@ graywire1@localhost's password:      # paste the password you just found
 | `ls -la` | list everything here, including hidden files (names starting with `.`) |
 | `cat FILE` | print a file's contents |
 | `cat level-goal` | re-read your mission |
-| `exit` | leave the current level (drops you back one SSH hop) |
+| `exit` | leave the current level (drops you back to the previous graywireN, since `su` stacks) |
 | `clear` | clean up a messy screen |
 
 Stuck on a level? Each one has a **hint and a spoiler-hidden solution** in [linux-track.md](linux-track.md) / [windows-track.md](windows-track.md). Try the hint before the solution — that's where the learning happens.

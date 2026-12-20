@@ -14,7 +14,7 @@
    * You are logged in as graywireN.
    * Somewhere reachable by THIS account is the password for graywire(N+1).
    * Find it using the skill each level teaches, then:
-       ssh graywire(N+1)@localhost -p 2222
+       su - graywire(N+1)
    * Your notes live in /home/graywireN. Read the file  ./level-goal  any time
      you forget the objective.
 

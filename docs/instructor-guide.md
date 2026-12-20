@@ -145,6 +145,8 @@ ludus range deploy -r GRAYWIRE           # look for the two "✅" asserts in the
 
 Set the class seed in `graywire-range.yml` (`graywire_seed`). Home users on a laptop should prefer the Docker path (sections 2–3) instead. Full details: [scripts/ludus/README.md](../scripts/ludus/README.md).
 
+> ⚠️ **SSH access is different here than in the Docker path.** There's no port-2222 mapping — each VM is a real host on the range's VLAN with sshd on the standard port **22**. Students connect with `ssh graywire0@<vm-ip>` (no `-p`) from the range's Kali box or over WireGuard, using the IP from `ludus range list -r GRAYWIRE`. If a VM shows no IP, it's powered off — `ludus range poweron -r GRAYWIRE` (or wait for DHCP after a fresh power-on).
+
 ---
 
 ## 7. Troubleshooting

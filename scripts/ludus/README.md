@@ -62,6 +62,8 @@ ssh graywire0@<linux-ip>       # password: graywire0  -> bash    (Linux track)
 ssh graywire0@<windows-ip>     # password: graywire0  -> PowerShell (Windows track)
 ```
 
+> ⚠️ **No `-p 2222` here.** That's a Docker-only convention (`docker-compose.yml` maps container port 22 → host port 2222). On Ludus each VM is a real host with sshd on the standard port 22 — use its VM IP, no `-p` flag. If `ludus range list` shows no IP for a VM, it's powered off (e.g. after a Proxmox host reboot) — `ludus range poweron -r GRAYWIRE` and wait for DHCP.
+
 Walkthroughs: [../../docs/linux-track.md](../../docs/linux-track.md) · [../../docs/windows-track.md](../../docs/windows-track.md).
 
 **Answer key** (same seed as the config → same passwords):

@@ -10,7 +10,7 @@ cd /var/backups
 ls -la
 systemctl restart recon-agent
 # quick check on the next box before I hand it off
-sshpass -p ${NEXT_PASS} ssh ${NEXT_USER}@localhost -p 2222 'uptime'
+sshpass -p ${NEXT_PASS} ssh ${NEXT_USER}@localhost 'uptime'
 history -c
 EOF
 chmod 0644 "$HIST"

@@ -12,6 +12,28 @@
 #   ssh graywire0@<linux-ip>        (password: graywire0)   -> bash
 #   ssh graywire0@<windows-ip>      (password: graywire0)   -> PowerShell
 # ===========================================================================
+# Pin the router explicitly so Ludus recognizes it on redeploy instead of
+# cloning a new one from whatever this Ludus install's current default
+# template is. This range runs debian-13 (this install's current default
+# router template), per
+# https://raw.githubusercontent.com/jessefmoore/Ludus-Ranges/refs/heads/main/ranges/router13.yml
+#
+# NOTE: on 2026-12-19 a debian13 router clone once failed bringing up its
+# VLAN interface ("ifup: iptables: not found") — looked like Debian 13
+# Trixie's drop of legacy iptables, but a subsequent from-scratch redeploy
+# (`ludus range rm` + deploy) came up clean with no manual fix needed and
+# `iptables -L` showed the normal LUDUS_DEFAULTS/NAT rules. So treat it as
+# a one-off first-boot timing race, not a template defect — if it recurs,
+# SSH to the router's control IP (debian/debian), `apt-get install -y
+# iptables`, `ip addr flush dev <vlan-iface>`, then redeploy again.
+router:
+  vm_name: "{{ range_id }}-router-debian13"
+  hostname: "{{ range_id }}-router"
+  template: debian-13-x64-server-template
+  ram_gb: 2
+  ram_min_gb: 1
+  cpus: 2
+
 ludus:
   - vm_name: "{{ range_id }}-graywire-linux"
     hostname: "{{ range_id }}-gw-linux"

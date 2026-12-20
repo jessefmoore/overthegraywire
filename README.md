@@ -19,7 +19,7 @@ GrayWire is a **self-hosted, Dockerized wargame** for brand-new cybersecurity st
 1. You start as `graywire0` (password `graywire0`).
 2. Somewhere reachable by your current user is the **password for the next level**.
 3. You find it using the **skill that level teaches** (e.g. `ss -tulpn`, `Get-ScheduledTask`).
-4. You `ssh graywire1@...`, and keep climbing.
+4. You move up to `graywire1` (`su - graywire1` on Linux; a fresh `ssh` on Windows), and keep climbing.
 
 Nothing here is "hacking" other students — every secret is reachable by *your* account. It's a **guided treasure hunt** where the map is a real defender's skillset.
 
@@ -39,9 +39,9 @@ cat level-goal        # what this level wants you to do
 cat readme            # level 0 hands you the first password
 ```
 
-When you recover the next password:
+When you recover the next password, stay in the same session and switch users:
 ```bash
-ssh graywire1@localhost -p 2222
+su - graywire1
 ```
 
 **Instructor answer key** (never booting the container):
