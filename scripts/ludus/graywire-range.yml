@@ -33,6 +33,12 @@ router:
   ram_gb: 2
   ram_min_gb: 1
   cpus: 2
+  # Direct (non-WireGuard) access for a dev/admin box on the router's WAN
+  # side, e.g. a Kali host that isn't a WireGuard peer. Run after the
+  # standard firewall is configured, so it's reapplied on every deploy
+  # instead of needing a manual post-deploy iptables command.
+  iptables_commands:
+    - iptables -I LUDUS_DEFAULTS -i ens18 -s 192.0.2.102 -j ACCEPT -m comment --comment "allow JM kali13 range"
 
 ludus:
   - vm_name: "{{ range_id }}-graywire-linux"

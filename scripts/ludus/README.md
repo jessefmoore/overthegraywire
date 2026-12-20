@@ -66,6 +66,10 @@ ssh graywire0@<windows-ip>     # password: graywire0  -> PowerShell (Windows tra
 
 Walkthroughs: [../../docs/linux-track.md](../../docs/linux-track.md) · [../../docs/windows-track.md](../../docs/windows-track.md).
 
+### Direct (non-WireGuard) access for a dev/admin box
+
+A box that isn't a WireGuard peer (e.g. a dev/admin Kali host reachable from the router's WAN side) needs an explicit firewall rule on the range's router. `network.rules` only covers inter-VLAN traffic, but Ludus's `router.iptables_commands` accepts arbitrary iptables commands run after the standard firewall is configured — see `router:` in [`graywire-range.yml`](graywire-range.yml). Being in the declarative config, it's reapplied on every `ludus range deploy`, including after a router VM recreation.
+
 **Answer key** (same seed as the config → same passwords):
 ```bash
 cd ../linux && GRAYWIRE_SEED="pokepals-ludus-2026" ./answer-key.sh
